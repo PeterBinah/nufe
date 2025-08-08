@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>南京财经大学 GPA 计算器</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            background-image: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #8e1f1f;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #8e1f1f;
+            padding-bottom: 10px;
+        }
+        .university-badge {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #8e1f1f;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        input {
+            padding: 8px;
+            width: 80px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #8e1f1f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #6a1616;
+        }
+        .result {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #8e1f1f;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .add-row, .remove-row {
+            background-color: #555;
+            padding: 5px 10px;
+            font-size: 14px;
+            margin: 5px;
+        }
+        .add-row:hover, .remove-row:hover {
+            background-color: #333;
+        }
+        .button-group {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #8e1f1f;
+        }
+        .credit-input {
+            width: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="university-badge">
+            <h1>南京财经大学 GPA 计算器</h1>
+        </div>
+        
+        <div class="instructions">
+            <h3>╭(′▽`)╭(′▽`)╯尼采绩点计算规则：</h3>
+            <p>60分以下：0 绩点</p>
+            <p>60分：1 绩点</p>
+            <p>100分：5 绩点</p>
+            <p>60-100分之间按线性比例计算（每增加1分，绩点增加0.1）</p>
+            <p>最终 GPA 为各科绩点按学分加权平均ε٩(๑> ₃ <)۶з</p>
+        </div>
+        
+        <table id="courses">
+            <thead>
+                <tr>
+                    <th>课程名称</th>
+                    <th>学分</th>
+                    <th>成绩(整数)</th>
+                    <th>绩点</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input type="text" placeholder="如: 高等数学" class="course-name"></td>
+                    <td><input type="number" min="0.25" step="0.25" value="3" class="credit credit-input"></td>
+                    <td><input type="number" min="0" max="100" value="85" class="score" step="1"></td>
+                    <td class="gpa-point">3.25</td>
+                    <td><button class="remove-row">删除</button></td>
+                </tr>
+                <tr>
+                    <td><input type="text" placeholder="如: 大学英语" class="course-name"></td>
+                    <td><input type="number" min="0.25" step="0.25" value="2" class="credit credit-input"></td>
+                    <td><input type="number" min="0" max="100" value="78" class="score" step="1"></td>
+                    <td class="gpa-point">2.45</td>
+                    <td><button class="remove-row">删除</button></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="button-group">
+            <button id="add-course">添加课程</button>
+            <button id="calculate">计算 GPA</button>
+        </div>
+        
+        <div class="result" id="result">
+            您的 GPA 将显示在这里
+        </div>
+    </div>
+
+    <script>
+        // 添加课程行
+        document.getElementById('add-course').addEventListener('click', function() {
+            const tbody = document.querySelector('#courses tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" placeholder="如: 高等数学" class="course-name"></td>
+                <td><input type="number" min="0.25" step="0.25" value="2" class="credit credit-input"></td>
+                <td><input type="number" min="0" max="100" value="80" class="score" step="1"></td>
+                <td class="gpa-point">2.50</td>
+                <td><button class="remove-row">删除</button></td>
+            `;
+            tbody.appendChild(newRow);
+            
+            // 为新添加的行添加事件监听器
+            addEventListenersToRow(newRow);
+        });
+        
+        // 为所有删除按钮添加事件监听器
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-row')) {
+                const row = e.target.closest('tr');
+                if (document.querySelectorAll('#courses tbody tr').length > 1) {
+                    row.remove();
+                } else {
+                    alert('至少需要保留一门课程！');
+                }
+            }
+        });
+        
+        // 计算绩点函数（精确到两位小数）
+        function calculateGPA(score) {
+            if (score < 60) return 0;
+            if (score === 100) return 5;
+            // 线性计算：60分=1.0，100分=5.0
+            return 1 + (score - 60) * 0.1;
+        }
+        
+        // 更新单行绩点
+        function updateRowGPA(row) {
+            const scoreInput = row.querySelector('.score');
+            const gpaCell = row.querySelector('.gpa-point');
+            
+            const score = parseInt(scoreInput.value) || 0;
+            const gpa = calculateGPA(score);
+            gpaCell.textContent = gpa.toFixed(2);
+        }
+        
+        // 为行添加事件监听器
+        function addEventListenersToRow(row) {
+            const scoreInput = row.querySelector('.score');
+            const creditInput = row.querySelector('.credit');
+            
+            scoreInput.addEventListener('input', function() {
+                // 确保成绩是整数
+                if (this.value.includes('.')) {
+                    this.value = parseInt(this.value) || 0;
+                }
+                if (this.value > 100) this.value = 100;
+                if (this.value < 0) this.value = 0;
+                updateRowGPA(row);
+            });
+            
+            creditInput.addEventListener('input', function() {
+                // 确保学分是0.25的倍数
+                const value = parseFloat(this.value);
+                if (isNaN(value) || value < 0.25) {
+                    this.value = 0.25;
+                } else {
+                    // 四舍五入到最接近的0.25
+                    this.value = Math.round(value * 4) / 4;
+                }
+            });
+        }
+        
+        // 为现有行添加事件监听器
+        document.querySelectorAll('#courses tbody tr').forEach(row => {
+            addEventListenersToRow(row);
+        });
+        
+        // 计算总 GPA
+        document.getElementById('calculate').addEventListener('click', function() {
+            const rows = document.querySelectorAll('#courses tbody tr');
+            let totalCredits = 0;
+            let totalWeightedGPA = 0;
+            let allValid = true;
+            
+            rows.forEach(row => {
+                const credit = parseFloat(row.querySelector('.credit').value) || 0;
+                const gpa = parseFloat(row.querySelector('.gpa-point').textContent) || 0;
+                const courseName = row.querySelector('.course-name').value;
+                
+                if (!courseName) {
+                    alert('请填写所有课程名称！');
+                    allValid = false;
+                    return;
+                }
+                
+                totalCredits += credit;
+                totalWeightedGPA += credit * gpa;
+            });
+            
+            if (!allValid) return;
+            
+            if (totalCredits === 0) {
+                document.getElementById('result').textContent = '请添加至少一门课程';
+                return;
+            }
+            
+            const finalGPA = totalWeightedGPA / totalCredits;
+            document.getElementById('result').innerHTML = `
+                您的 GPA 为: <span style="font-size: 1.5em;">${finalGPA.toFixed(2)}</span><br>
+                <small>总学分: ${totalCredits.toFixed(2)}</small>
+            `;
+        });
+    </script>
+</body>
+</html>
